@@ -1,6 +1,5 @@
 'use server'
 import {matchesSubscriptionQr} from '@/lib/wave-merchant'
-import {waveMerchantId} from '@/lib/wave-merchant'
 import {redirect} from 'next/navigation'
 import {revalidatePath} from 'next/cache'
 import {requirePlatformSuperAdmin} from '@/lib/auth/platform-admin'
@@ -24,9 +23,9 @@ export async function saveCollection(form:FormData){
   const provider=field('provider')
   const beneficiary=field('beneficiary')
   const link=field('link')
-  const merchant=provider==='wave'?waveMerchantId(link):null
-  if(provider==='wave' && link && !(await matchesSubscriptionQr(link)))finish('waveLink')
-  const destination=merchant && !field('destination') ? merchant : collectionDestination(provider,field('destination'))
+  const destination=collectionDestination(provider,field('destination'))
+  const merchant=provider==='wave' && !!link
+  if(merchant && !(await matchesSubscriptionQr(link,beneficiary,destination??'')))finish('waveLink')
   if(!destination)finish(provider==='wave'?'wave':'number')
   const mode=field('mode')
   if(!methods.some(m=>m.code===provider)||!['off','active','main'].includes(mode)||

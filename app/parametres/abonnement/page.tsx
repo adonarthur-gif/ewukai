@@ -406,7 +406,7 @@ export default async function SubscriptionPage({
     (pendingPlanCode === 'standard' || pendingPlanCode === 'pro') && payableInvoice(pendingInvoice)
     ? (await collectionAccounts(true))?.find(a => a.provider === 'wave' && a.active)
     : null
-  const wave = candidate && await matchesSubscriptionQr(candidate.payment_url) ? candidate : null
+  const wave = candidate && await matchesSubscriptionQr(candidate.payment_url, candidate.beneficiary, candidate.destination) ? candidate : null
 
   const currentPeriodEnd =
     currentSubscription?.current_period_end ??
@@ -963,7 +963,7 @@ export default async function SubscriptionPage({
                   </p>
 
                   {wave ? (
-                    <WaveMerchant link={wave.payment_url} beneficiary={wave.beneficiary}
+                    <WaveMerchant link={wave.payment_url} destination={wave.destination} beneficiary={wave.beneficiary}
                       amount={formatMoney(pendingInvoice.total_xof)} />
                   ) : (
                     <p className="mt-3 text-sm text-slate-600">

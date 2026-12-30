@@ -11,7 +11,7 @@ export default function CollectionOptions({accounts,amount}:{accounts:Collection
       className="min-w-0 rounded-xl border border-emerald-100 bg-white p-4">
       <summary className="cursor-pointer font-bold">{methods.find(m=>m.code===a.provider)?.name}{a.preferred?' · Principal':''}</summary>
       {a.provider==='wave' && waveMerchantId(a.payment_url)
-        ? <WaveMerchant link={a.payment_url} beneficiary={a.beneficiary} amount={amount}/>
+        ? <WaveMerchant link={a.payment_url} destination={a.destination} beneficiary={a.beneficiary} amount={amount}/>
         : <>
       {isWaveB2B(a.provider,a.destination)&&<p className="mt-3 rounded-lg bg-sky-50 p-3 text-sky-900"><strong>Compte Wave Business · B2B</strong><br/>Ce numéro sert aux virements entre entreprises. Si vous payez avec un compte personnel, demandez à EWUKAI un moyen de paiement marchand adapté.</p>}
       <p className="mt-3 break-words">{a.beneficiary}</p>

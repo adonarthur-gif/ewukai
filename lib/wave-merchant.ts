@@ -16,8 +16,8 @@ export function payableInvoice(invoice?: {
 
 // Bind subscription checkout to the supplied PDF without publishing the
 // merchant link in the public repository. Rotation requires a new review.
-export async function matchesSubscriptionQr(link: string) {
+export async function matchesSubscriptionQr(link: string, beneficiary: string, destination: string) {
   if (!waveMerchantId(link)) return false
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(link))
-  return Buffer.from(digest).toString('hex') === '17ba0095d519b3ad0a124d910348d1a35414725a6278280ab0cf9f28bf76e5b4'
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([link, beneficiary, destination])))
+  return Buffer.from(digest).toString('hex') === '8a7d1be484473297a4b6218373703faa7c8e43b28cc025460a278fc9c4822146'
 }

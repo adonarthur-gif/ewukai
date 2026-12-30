@@ -1,4 +1,3 @@
-import {waveMerchantId} from '@/lib/wave-merchant'
 import {collectionAccounts,methods} from '@/lib/collection-accounts'
 import {saveCollection} from './collection-actions'
 import CollectionOptions from '@/components/collection-options'
@@ -8,8 +7,8 @@ const messages:Record<string,string>={
   stale:'Ce compte a changé depuis votre dernière consultation. Vérifiez les informations et recommencez.',
   url:'Utilisez des liens HTTPS publics sans identifiants.',
   invalid:'Vérifiez le bénéficiaire, le compte et le statut.',
-  waveLink:'Ce lien ne correspond pas au QR Wave enregistré pour EWUKAI. Copiez le lien complet du PDF.',
-  wave:'Ajoutez le lien du QR ou utilisez le numéro Wave du marchand ou le numéro B2B ivoirien (CI suivi de 8 chiffres). L’ancien identifiant B2B est remplacé.',
+  waveLink:'Vérifiez ensemble le nom EWUKAI, le compte B2B et le lien complet du QR Wave.',
+  wave:'Utilisez le numéro Wave du marchand ou le numéro B2B ivoirien (CI suivi de 8 chiffres). L’ancien identifiant B2B est remplacé.',
   number:'Indiquez un numéro ou un code marchand numérique de 4 à 20 chiffres.',
   check:'Vérifiez les coordonnées et cochez la confirmation avant de les publier.',
   error:'Enregistrement impossible. Aucune modification confirmée.'
@@ -46,13 +45,13 @@ export default async function Collections({notice}:{notice?:string}){
           <form action={saveCollection} className="grid gap-4 border-t border-slate-100 p-4 text-sm font-semibold sm:grid-cols-2">
             <input type="hidden" name="provider" value={m.code}/>
             <input type="hidden" name="version" value={row?.updated_at??''}/>
-            <label>Bénéficiaire ou nom marchand<input required minLength={2} maxLength={100} name="beneficiary" defaultValue={row?.beneficiary} className="input-style mt-2"/></label>
+            <label>Bénéficiaire ou nom marchand<input required minLength={2} maxLength={100} name="beneficiary" defaultValue={row?.beneficiary??(m.code==='wave'?'EWUKAI':'')} className="input-style mt-2"/></label>
             <label>{m.code==='bank_transfer'?'Banque et compte de réception':m.code==='wave'?'Numéro marchand ou compte B2B (CI)':'Numéro ou code marchand'}
-              <input required={m.code!=='wave'} minLength={4} maxLength={100} name="destination" placeholder={m.code==='wave'?'CI XX XX XX XX ou numéro marchand':undefined} defaultValue={row && waveMerchantId(row.payment_url)===row.destination?'':row?.destination} className="input-style mt-2"/>
+              <input required minLength={4} maxLength={100} name="destination" placeholder={m.code==='wave'?'CI XX XX XX XX ou numéro marchand':undefined} defaultValue={row?.destination} className="input-style mt-2"/>
             </label>
             {m.code==='wave'&&<p className="rounded-xl bg-sky-50 p-3 text-xs leading-5 text-sky-900 sm:col-span-2">
               <strong>Wave Business · Côte d’Ivoire</strong><br/>
-              Collez le lien du QR Wave dans « Lien marchand ». Le numéro devient facultatif et le QR est généré à partir du lien. Vérifiez le nom dans Wave avant publication. Un lien Wave actif sera aussi visible sur les factures ouvertes des abonnements Standard et Pro.
+              Collez le lien du QR Wave dans « Lien marchand ». Indiquez aussi le compte B2B. Le QR est généré à partir du lien. Vérifiez le nom dans Wave avant publication. Un lien Wave actif sera aussi visible sur les factures ouvertes des abonnements Standard et Pro.
             </p>}
             {!(m.code==='wave' && row?.payment_url)&&<label>Image du QR code (facultatif)<input type="url" name="qr" maxLength={1000} placeholder="https://…" defaultValue={row?.qr_url} className="input-style mt-2"/></label>}
             <label>Lien marchand (facultatif)<input type="url" name="link" maxLength={1000} placeholder="https://…" defaultValue={row?.payment_url} className="input-style mt-2"/></label>
