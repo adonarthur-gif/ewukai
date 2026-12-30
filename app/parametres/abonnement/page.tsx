@@ -1,3 +1,6 @@
+import WaveMerchant from '@/components/wave-merchant'
+import { collectionAccounts } from '@/lib/collection-accounts'
+import { payableInvoice, matchesSubscriptionQr } from '@/lib/wave-merchant'
 import type {
   ReactNode,
 } from 'react'
@@ -399,6 +402,12 @@ export default async function SubscriptionPage({
       'treasurer',
     ].includes(role)
 
+  const candidate = canManage && pendingSubscription &&
+    (pendingPlanCode === 'standard' || pendingPlanCode === 'pro') && payableInvoice(pendingInvoice)
+    ? (await collectionAccounts(true))?.find(a => a.provider === 'wave' && a.active)
+    : null
+  const wave = candidate && await matchesSubscriptionQr(candidate.payment_url) ? candidate : null
+
   const currentPeriodEnd =
     currentSubscription?.current_period_end ??
     currentSubscription?.ends_at ??
@@ -788,9 +797,7 @@ export default async function SubscriptionPage({
                 {requestedBillingCycle
                   ? ` (${billingCycleShortLabel(requestedBillingCycle)})`
                   : ''}{' '}
-                et sa facture sont maintenant préparées dans EWUKAI. Le paiement
-                en ligne sera activé lorsque le prestataire de paiement de la
-                plateforme sera configuré.
+                et sa facture sont préparées dans EWUKAI.
               </p>
             </div>
           </div>
@@ -800,13 +807,10 @@ export default async function SubscriptionPage({
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <p className="font-black">
-              Paiement en ligne en cours de configuration
+              Confirmation du règlement
             </p>
             <p className="mt-1 leading-6 text-blue-800">
-              Vous pouvez déjà choisir Standard ou Pro et préparer la facture.
-              Aucun paiement n&apos;est lancé depuis cette page pour le moment.
-              Le bouton de règlement sera activé après la mise en service du
-              prestataire de paiement EWUKAI.
+              Votre formule actuelle reste active jusqu’à vérification du règlement par EWUKAI.
             </p>
           </div>
         </div>
@@ -958,29 +962,17 @@ export default async function SubscriptionPage({
                     Paiement en ligne
                   </p>
 
-                  <h3 className="mt-2 text-xl font-black text-slate-950">
-                    Bientôt disponible
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-6 text-slate-600">
-                    La facture est prête, mais aucun prestataire de paiement
-                    n&apos;est encore relié à EWUKAI. Aucun débit ne peut donc
-                    être lancé depuis cet écran.
-                  </p>
-
-                  <button
-                    type="button"
-                    disabled
-                    className="mt-5 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-200 px-4 py-3 text-sm font-black text-slate-500"
-                  >
-                    <CreditCard className="h-4 w-4" />
-                    Payer {formatMoney(pendingInvoice.total_xof)}
-                  </button>
-
-                  <p className="mt-3 text-[11px] font-semibold leading-5 text-slate-500">
-                    Ce bouton sera activé lorsque le compte marchand de la
-                    plateforme sera configuré.
-                  </p>
+                  {wave ? (
+                    <WaveMerchant link={wave.payment_url} beneficiary={wave.beneficiary}
+                      amount={formatMoney(pendingInvoice.total_xof)} />
+                  ) : (
+                    <p className="mt-3 text-sm text-slate-600">
+                      {canManage ? 'Paiement en ligne indisponible pour cette facture.' : 'Contactez le responsable de votre organisation.'}
+                    </p>
+                  )}
+                  <Link href="/contact" className="mt-3 text-center text-sm font-bold text-sky-800 underline">
+                    Contacter le support EWUKAI
+                  </Link>
                 </div>
               </div>
             </div>
@@ -1121,14 +1113,10 @@ export default async function SubscriptionPage({
             </div>
             <div>
               <h2 className="font-black text-slate-950">
-                Abonnement prêt, paiement séparé
+                Activation de votre formule
               </h2>
               <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">
-                EWUKAI prépare dès maintenant la demande d&apos;abonnement et
-                la facture correspondante. Le règlement en ligne reste séparé
-                et sera branché ensuite sur un prestataire sécurisé. Cette
-                séparation évite qu&apos;une formule payante soit activée sans
-                confirmation réelle du paiement.
+                Conservez votre reçu. EWUKAI vérifie la référence et le montant reçu avant activation.
               </p>
             </div>
           </div>

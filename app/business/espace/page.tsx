@@ -47,8 +47,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{tier?:s
  {o.starts&&o.ends&&<p>Du {dateFR(o.starts)} au {dateFR(o.ends)} · Accueil : {o.impressions} affichages et {o.clicks} clics</p>}
  {o.status==='live'&&o.starts&&o.starts<=today&&o.ends&&o.ends>=today&&<Link className="link" href={'/business/annuaire/'+o.id}>Voir ma vitrine ↗</Link>}
  {!i&&o.ends&&Date.parse(o.ends)-Date.parse(today)<=604800000&&<p className="notice">Votre période se termine le {dateFR(o.ends)}. Pensez à renouveler votre vitrine.</p>}
- {o.status==='approved'&&<>
- {accounts?.length?<CollectionOptions accounts={accounts}/>:null}
+ {o.status==='approved'&&!o.paid_at&&Number.isSafeInteger(o.price)&&o.price>0&&<>
+ {accounts?.length?<><p>Facture {o.id} · {money(o.price)}</p><CollectionOptions accounts={accounts} amount={money(o.price)}/></>:null}
  <p className="notice">{info||(!accounts?.length?'Contactez EWUKAI pour obtenir les modalités de règlement.':'Besoin d’aide pour le règlement ?')} <Link className="link" href="/contact">Contacter EWUKAI</Link></p>
  </>}
  {o.status!=='rejected'&&<details><summary>{o.paid_at?'Reçu de règlement':'Facture pro forma'}</summary>
