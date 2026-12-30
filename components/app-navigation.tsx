@@ -438,6 +438,7 @@ export default function AppNavigation({
 
 
   const shouldHideNavigation =
+    pathname === '/business' || pathname.startsWith('/business/') ||
 
     pathname ===
 

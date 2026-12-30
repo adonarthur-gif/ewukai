@@ -396,12 +396,16 @@ export default async function HomePage({
 
             <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-slate-500">
               {t(
-                'Des emplacements sobres sont réservés aux partenaires et sponsors de la plateforme, sans perturber l’expérience de gestion.',
-                'Discreet spaces are reserved for platform partners and sponsors without disrupting the management experience.'
+                'Découvrez les entreprises de la communauté ou présentez vos services sur EWUKAI Business.',
+                'Explore local businesses or showcase your services on EWUKAI Business.'
               )}
             </p>
           </div>
 
+          <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm font-bold">
+            <Link className="rounded-xl bg-emerald-700 px-5 py-3 text-white hover:bg-emerald-800" href="/business">{t('Faire connaître mon entreprise','Promote my business')} →</Link>
+            <Link className="rounded-xl bg-emerald-50 px-5 py-3 text-emerald-800" href="/business/annuaire">{t('Annuaire des partenaires','Partner directory')}</Link>
+          </div>
           <div className="mt-7 grid gap-4 md:grid-cols-3">
             {partners.filter(ad => ad.slot === 1).map(ad => <PartnerCard key={ad.id} ad={ad} en={isEn} />)}
             {!partners.some(ad => ad.slot === 1) && (

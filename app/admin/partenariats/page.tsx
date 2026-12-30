@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { requirePlatformSuperAdmin } from '@/lib/auth/platform-admin'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { slots, today, type Campaign } from '@/lib/partners'
@@ -42,6 +43,8 @@ export default async function Partnerships({searchParams}:{searchParams:Promise<
   const notice=etat && Object.hasOwn(messages,etat) ? messages[etat] : null
   return <main className="mx-auto max-w-6xl px-4 py-8 text-slate-950 sm:px-8">
     <h1 className="text-3xl font-black tracking-tight">Publicités &amp; Partenariats</h1>
+    <Link href="/admin/partenariats/business" className="my-4 flex items-center justify-between rounded-2xl bg-emerald-800 p-5 font-bold text-white">EWUKAI Business · Demandes, règlements et tarifs <span>→</span></Link>
+    <h2 className="font-bold">Campagnes gérées directement</h2>
     <p className="mt-2 text-sm text-slate-600">Trois emplacements sur la page d’accueil. Une seule campagne par emplacement et par période.</p>
     {notice && <p role="status" className="mt-4 rounded-xl border bg-white p-4 font-semibold">{notice}</p>}
     {error ? <p role="alert" className="mt-5 text-red-800">Impossible de charger les campagnes. Réessayez plus tard.</p> : <>

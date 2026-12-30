@@ -4,8 +4,8 @@ import Image from 'next/image'
 import {ArrowUpRight} from 'lucide-react'
 import type {Creative} from '@/lib/partners'
 
-function report(id:string, event:'view'|'click') {
-  const url = '/api/partenariats?id='+encodeURIComponent(id)+'&event='+event
+function report(ad:Creative, event:'view'|'click') {
+  const url = '/api/partenariats?id='+encodeURIComponent(ad.id)+'&event='+event+(ad.destination.startsWith('/')?'&business=1':'')
   void fetch(url,{method:'POST',keepalive:true,credentials:'omit'}).catch(()=>{})
 }
 
@@ -16,14 +16,14 @@ export default function PartnerCard({ad,en,preview=false}:{ad:Creative,en:boolea
     const observer = new IntersectionObserver(entries=>{
       if (entries.some(e=>e.isIntersecting && e.intersectionRatio>=0.5)) {
         observer.disconnect()
-        report(ad.id,'view')
+        report(ad,'view')
       }
     },{threshold:0.5})
     observer.observe(ref.current)
     return ()=>observer.disconnect()
-  },[ad.id,preview])
+  },[ad,preview])
   return <a ref={ref} href={ad.destination} rel="sponsored noopener noreferrer" target="_blank"
-    onClick={()=>{if(!preview) report(ad.id,'click')}}
+    onClick={()=>{if(!preview) report(ad,'click')}}
     className="block overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-emerald-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-emerald-600">
     {ad.banner && <Image unoptimized src={ad.banner} alt="" width={720} height={240} referrerPolicy="no-referrer" className="aspect-[3/1] w-full object-contain"/>}
     <div className="flex items-center gap-3 p-4">

@@ -4,7 +4,7 @@ import EwukaiBrand from '@/components/branding/ewukai-brand'
 export default function LoginPage() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-12">
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
 
         <div className="text-center">
           <EwukaiBrand variant="compact" href="/" showTagline />
@@ -19,7 +19,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
 
           {/* MEMBRE */}
 
@@ -75,6 +75,12 @@ export default function LoginPage() {
             <div className="mt-7 font-black text-emerald-300">
               Accéder à la gestion →
             </div>
+          </Link>
+          <Link href="/business" className="rounded-3xl bg-gradient-to-br from-emerald-700 to-teal-950 p-8 text-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+            <div aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-2xl bg-white/15 text-2xl">📢</div>
+            <h2 className="mt-6 text-2xl font-black">Espace annonceur</h2>
+            <p className="mt-3 text-sm leading-6 text-emerald-50">Présentez votre entreprise, choisissez votre formule et suivez vos campagnes.</p>
+            <div className="mt-7 font-black text-emerald-200">EWUKAI Business →</div>
           </Link>
         </div>
       </div>
