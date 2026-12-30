@@ -1,3 +1,4 @@
+import {eligibleWaveInvoice} from '@/lib/wave-review'
 import WaveMerchant from '@/components/wave-merchant'
 import { collectionAccounts } from '@/lib/collection-accounts'
 import { payableInvoice, matchesSubscriptionQr } from '@/lib/wave-merchant'
@@ -402,9 +403,9 @@ export default async function SubscriptionPage({
       'treasurer',
     ].includes(role)
 
-  // Enable only after Wave merchant transactions can be reconciled to invoices.
-  const candidate = process.env.WAVE_SUBSCRIPTION_RECONCILIATION_READY === 'true' && canManage && pendingSubscription &&
-    (pendingPlanCode === 'standard' || pendingPlanCode === 'pro') && payableInvoice(pendingInvoice)
+  const candidate = canManage && pendingSubscription &&
+    (pendingPlanCode === 'standard' || pendingPlanCode === 'pro') && payableInvoice(pendingInvoice) && pendingInvoice?.id &&
+    await eligibleWaveInvoice(pendingInvoice.id,organizationId,Number(pendingInvoice.total_xof))
     ? (await collectionAccounts(true))?.find(a => a.provider === 'wave' && a.active)
     : null
   const wave = candidate && await matchesSubscriptionQr(candidate.payment_url, candidate.beneficiary, candidate.destination) ? candidate : null
@@ -1117,7 +1118,7 @@ export default async function SubscriptionPage({
                 Activation de votre formule
               </h2>
               <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">
-                Conservez votre reçu. EWUKAI vérifie la référence et le montant reçu avant activation.
+                Conservez votre reçu. EWUKAI vérifie le versement avant activation. Aucune référence Wave à saisir.
               </p>
             </div>
           </div>

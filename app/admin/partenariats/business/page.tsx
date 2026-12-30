@@ -17,7 +17,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{msg?:st
  return <div className="eb"><main className="wrap stack pt-6">
  <Link className="link" href="/admin/partenariats">← Publicités &amp; Partenariats</Link>
  <h1>EWUKAI Business</h1>
- {msg&&<p className="notice" role="status">{msg==='saved'?'Enregistrement confirmé.':msg==='overlap'?'Emplacement réservé sur cette période. Choisissez un autre emplacement.':'Action impossible. Vérifiez le statut de la commande.'}</p>}
+ {msg&&<p className="notice" role="status">{msg==='saved'?'Enregistrement confirmé.':msg==='duplicate'?'Référence Wave déjà utilisée.':msg==='overlap'?'Emplacement réservé sur cette période. Choisissez un autre emplacement.':'Action impossible. Vérifiez le statut de la commande.'}</p>}
  <div className="gridbox">{[['Demandes à examiner',rows.filter(o=>o.status==='pending').length],['Règlements attendus',rows.filter(o=>o.status==='approved').length],['Recettes Business',money(rows.reduce((n,o)=>o.paid_at?n+o.price:n,0))]].map(([label,value])=>
  <div className="card" key={label}><p className="muted">{label}</p><h3>{value}</h3></div>)}</div>
  <Link className="card link" href="/admin/settings#encaissements">Gérer les comptes d’encaissement · Wave, Orange Money et autres →</Link>
@@ -39,6 +39,9 @@ export default async function Page({searchParams}:{searchParams:Promise<{msg?:st
  {o.status==='approved'&&<form action={review} className="stack rounded-xl bg-emerald-50 p-4">
  <input type="hidden" name="id" value={o.id}/>
  {o.tier===4&&<label>Emplacement exclusif<select name="slot" required><option value="">Choisir</option>{[1,2,3].map(n=><option key={n} value={n}>Emplacement {n}</option>)}</select></label>}
+ <label>Moyen vérifié<select required name="method"><option value="">Choisir le moyen reçu</option><option value="wave">Wave Business</option><option value="other">Autre moyen hors Wave</option></select></label>
+ <label>Montant reçu en FCFA<input name="amount" type="number" min={o.price} max={o.price} required/></label>
+ <label>Référence du relevé marchand (obligatoire pour Wave)<input name="reference" minLength={5} maxLength={100}/></label>
  <label><input type="checkbox" required name="verified"/> J’ai vérifié la réception de {money(o.price)} sur le compte EWUKAI pour cette commande.</label>
  <button className="btn" name="action" value="pay">Confirmer l’encaissement et programmer</button></form>}
  <form action={review} className="stack"><input type="hidden" name="id" value={o.id}/>

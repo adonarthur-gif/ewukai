@@ -24,6 +24,6 @@ export default function WaveMerchant({link, beneficiary, amount, destination}: {
         <p>Utilisez le virement B2B uniquement si vous n’avez pas déjà payé par QR ou par lien.</p>
       </details>
     )}
-    <p className="mt-3 leading-5">Scannez le QR ou ouvrez Wave. Si le nom diffère, annulez. Après règlement, communiquez la référence Wave et celle de la facture au support EWUKAI. Ne payez pas une seconde fois.</p>
+    <p className="mt-3 leading-5">Scannez le QR ou ouvrez Wave. Si le nom diffère, annulez. Après règlement, conservez votre reçu. Pour faciliter la vérification, indiquez au support la facture, le nom du payeur et l’heure du versement. Aucune référence Wave à saisir. Ne payez pas une seconde fois.</p>
   </div>
 }

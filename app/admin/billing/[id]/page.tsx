@@ -1,3 +1,5 @@
+import {confirmWave} from '../wave-action'
+import {eligibleWaveInvoice} from '@/lib/wave-review'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -10,30 +12,7 @@ import {
 // SUPER ADMIN
 // FICHE D'UNE FACTURE
 //
-// IMPORTANT :
-//
-// Cette page est une page de SUPERVISION.
-//
-// Le Super-admin :
-// - consulte la facture ;
-// - consulte le paiement ;
-// - consulte la référence opérateur ;
-// - consulte les dates ;
-// - peut accéder à l'organisation et à l'abonnement.
-//
-// Le Super-admin NE VALIDE PAS le paiement.
-//
-// Le paiement normal suit :
-//
-// Prestataire
-//      ↓
-// Webhook serveur
-//      ↓
-// Confirmation automatique
-//      ↓
-// Facture payée
-//      ↓
-// Abonnement activé 30 jours
+// Seuls les versements Wave directs sont rapprochés manuellement.
 //
 // ============================================================
 
@@ -49,6 +28,7 @@ type NumberValue =
 
 
 type PageProps = {
+  searchParams: Promise<{wave?:string}>
   params: Promise<{
     id: string
   }>
@@ -204,8 +184,9 @@ type InvoiceDetail = {
 // ============================================================
 
 export default async function AdminInvoiceDetailPage({
-  params,
+  params,searchParams,
 }: PageProps) {
+  const {wave}=await searchParams
   const {
     id,
   } =
@@ -344,6 +325,7 @@ export default async function AdminInvoiceDetailPage({
     null
 
 
+  const reviewable=invoice.stored_status==='open' && total>0 && paid===0 && await eligibleWaveInvoice(id,invoice.organization_id,total)
   const isCollectible =
     remaining > 0 &&
     invoice.stored_status !==
@@ -892,9 +874,7 @@ export default async function AdminInvoiceDetailPage({
 
 
                       <p className="mt-2 text-sm leading-6 text-blue-800">
-                        EWUKAI attend la confirmation
-                        serveur du prestataire de
-                        paiement.
+                        Le règlement doit être vérifié avant activation.
                       </p>
 
                     </div>
@@ -1019,10 +999,7 @@ export default async function AdminInvoiceDetailPage({
                       }`}
                     >
                       Le règlement est initié par un dirigeant autorisé
-                      de l&apos;organisation. La confirmation du paiement
-                      reste automatique après retour du prestataire ;
-                      le Super-administrateur ne marque pas la facture
-                      payée manuellement.
+                      de l&apos;organisation. Les versements Wave directs nécessitent une vérification sur le relevé marchand.
                     </p>
 
                   </div>
@@ -1033,25 +1010,18 @@ export default async function AdminInvoiceDetailPage({
 
 
               {/* ================================================== */}
-              {/* AUCUNE VALIDATION ADMIN */}
-              {/* ================================================== */}
-
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-
-                <p className="text-sm font-black text-amber-950">
-                  Aucune validation manuelle
-                </p>
-
-
-                <p className="mt-1 text-xs leading-5 text-amber-800">
-                  Le Super-administrateur ne valide pas
-                  les paiements du parcours normal. Il
-                  intervient uniquement pour la
-                  supervision, le support, les anomalies
-                  ou une investigation justifiée.
-                </p>
-
-              </div>
+              {wave&&<p role="status" className="rounded-xl bg-slate-100 p-4 text-sm font-semibold">
+                {wave==='ok'&&invoice.stored_status==='paid'?'Facture réglée.':wave==='duplicate'?'Référence déjà utilisée.':'Confirmation refusée. Vérifiez le montant, la référence et le statut de la facture.'}
+              </p>}
+              {reviewable&&<form action={confirmWave} className="grid gap-4 rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sm">
+                <h3 className="font-black text-sky-950">Vérifier un versement Wave direct</h3>
+                <p>Contrôlez la transaction dans Wave Business et son lien avec cette organisation. En cas de doute, ne validez pas.</p>
+                <input type="hidden" name="invoice" value={id}/>
+                <label>Montant reçu en FCFA<input name="amount" type="number" min={total} max={total} required className="input-style"/></label>
+                <label>Référence du relevé Wave<input name="reference" required minLength={5} maxLength={100} className="input-style"/></label>
+                <label><input type="checkbox" name="verified" required/> Versement reçu et rapproché de cette facture.</label>
+                <button className="rounded-xl bg-sky-800 p-3 font-bold text-white">Confirmer et activer l’abonnement</button>
+              </form>}
 
             </div>
 
@@ -1211,10 +1181,7 @@ export default async function AdminInvoiceDetailPage({
 
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                La transaction apparaîtra ici dès
-                qu&apos;EWUKAI recevra et validera
-                techniquement la confirmation du
-                prestataire.
+                La transaction apparaîtra ici après vérification.
               </p>
 
             </div>

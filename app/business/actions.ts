@@ -50,7 +50,7 @@ export async function submit(form:FormData){
 }
 
 export async function review(form:FormData){
- const {userId}=await requirePlatformSuperAdmin()
+ const {userId,supabase}=await requirePlatformSuperAdmin()
  const db=createAdminClient()
  const id=field(form,'id'),action=field(form,'action')
  const fail=(code='error'):never=>redirect(admin+'?msg='+code)
@@ -61,8 +61,12 @@ export async function review(form:FormData){
   if(error)fail()
  }else if(action==='pay'){
   if(!form.has('verified'))fail()
-  const {error}=await db.rpc('business_activate',{target:id,actor:userId,position_id:Number(field(form,'slot'))||null})
-  if(error)fail(error.code==='23P01'?'overlap':'error')
+  const wave=field(form,'method')==='wave'
+  if(!wave&&field(form,'method')!=='other')fail()
+  const {error}=wave?await supabase.rpc('review_ewukai_wave',{
+    p_target:id,p_kind:'business',p_amount:Number(field(form,'amount')),p_reference:field(form,'reference'),p_slot:Number(field(form,'slot'))||null
+  }):await db.rpc('business_activate',{target:id,actor:userId,position_id:Number(field(form,'slot'))||null})
+  if(error)fail(error.code==='23P01'?'overlap':error.code==='23505'?'duplicate':'error')
  }else{
   const transitions:Record<string,[string,string]>={approve:['pending','approved'],reject:['pending','rejected'],pause:['live','paused'],resume:['paused','live'],cancel:['approved','rejected']}
   if(!Object.hasOwn(transitions,action))fail()
