@@ -210,8 +210,8 @@ export default async function HomePage({
 
             <p className="afri-enter-up mt-5 max-w-2xl text-lg leading-8 text-slate-300 [animation-delay:120ms] sm:text-xl">
               {t(
-                'Membres, cotisations, paiements, trésorerie, reçus et rapports réunis dans une seule plateforme moderne.',
-                'Members, contributions, payments, treasury, receipts and reports brought together in one modern platform.'
+                'Gérez vos membres, suivez les cotisations et la trésorerie, puis éditez vos reçus et rapports au même endroit.',
+                'Manage members, track contributions and cash flow, and generate receipts and reports in one place.'
               )}
             </p>
 
@@ -251,7 +251,7 @@ export default async function HomePage({
 
             <div className="afri-enter-up mt-7 grid max-w-2xl gap-3 [animation-delay:360ms] sm:grid-cols-3">
               <HeroCheck text={t('Votre argent reste à votre organisation', 'Your money stays with your organization')} />
-              <HeroCheck text={t('Paiements sécurisés et traçables', 'Secure and traceable payments')} />
+              <HeroCheck text={t('Paiements en ligne à venir', 'Online payments coming soon')} />
               <HeroCheck text={t('Gestion simple et transparente', 'Simple and transparent management')} />
             </div>
           </div>
@@ -578,7 +578,7 @@ export default async function HomePage({
               <TrustItem icon={<Users className="h-4 w-4" />} text={t('Membres', 'Members')} />
               <TrustItem icon={<HandCoins className="h-4 w-4" />} text={t('Cotisations', 'Contributions')} />
               <TrustItem icon={<Wallet className="h-4 w-4" />} text={t('Trésorerie', 'Treasury')} />
-              <TrustItem icon={<Smartphone className="h-4 w-4" />} text={t('Paiements', 'Payments')} />
+              <TrustItem icon={<Smartphone className="h-4 w-4" />} text={t('Suivi des règlements', 'Payment tracking')} />
               <TrustItem icon={<ReceiptText className="h-4 w-4" />} text={t('Reçus', 'Receipts')} />
               <TrustItem icon={<ShieldCheck className="h-4 w-4" />} text={t('Traçabilité', 'Traceability')} />
               <TrustItem icon={<BarChart3 className="h-4 w-4" />} text={t('Rapports', 'Reports')} />
@@ -588,7 +588,7 @@ export default async function HomePage({
       </section>
 
       {/* ==================================================== */}
-      {/* PAIEMENT SANS DETENTION DES FONDS */}
+      {/* PAIEMENTS ÉLECTRONIQUES À VENIR */}
       {/* ==================================================== */}
 
       <section
@@ -602,17 +602,17 @@ export default async function HomePage({
           <div className="mx-auto max-w-3xl text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-xs font-black uppercase tracking-[0.17em] text-emerald-700 shadow-sm">
               <ShieldCheck className="h-4 w-4" />
-              {t('Paiement & confiance', 'Payments & trust')}
+              {t('Bientôt disponibles', 'Coming soon')}
             </div>
 
             <h2 className="mt-5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-              {t('Votre argent ne passe pas par nous.', 'Your money does not pass through us.')}
+              {t('Paiements électroniques', 'Online payments')}
             </h2>
 
             <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
               {t(
-                'EWUKAI fournit le canal technologique et les outils de suivi. Les cotisations sont traitées par le prestataire de paiement configuré par votre organisation, au bénéfice de votre organisation.',
-                'EWUKAI provides the technology channel and tracking tools. Contributions are processed by the payment provider configured by your organization, for the benefit of your organization.'
+                'Le paiement en ligne des cotisations et des abonnements EWUKAI est en préparation. Pendant la bêta, les responsables peuvent enregistrer les règlements manuellement et délivrer des reçus.',
+                'Online payments for contributions and EWUKAI subscriptions are in development. During the beta, managers can record payments manually and issue receipts.'
               )}
             </p>
           </div>
@@ -623,8 +623,8 @@ export default async function HomePage({
               <PaymentNode
                 icon={<Users className="h-6 w-6" />}
                 eyebrow={t('Étape 1', 'Step 1')}
-                title={t('Le membre paie', 'The member pays')}
-                description={t('Il choisit un moyen de paiement disponible pour son organisation.', 'They choose an available payment method for their organization.')}
+                title={t('Choix du règlement', 'Payment method')}
+                description={t('Le membre choisira un moyen de paiement pour régler sa cotisation.', 'Members will select a payment method for their contribution.')}
                 tone="blue"
               />
 
@@ -634,16 +634,16 @@ export default async function HomePage({
                 icon={<Smartphone className="h-6 w-6" />}
                 visual={
                   <PaymentProviderCloud
-                    secureLabel={t('Paiement sécurisé', 'Secure payment')}
-                    ariaLabel={t('Canaux de paiement disponibles', 'Available payment channels')}
+                    secureLabel={t('Prochainement', 'Coming soon')}
+                    ariaLabel={t('Moyens de paiement envisagés', 'Planned payment methods')}
                     mobileMoneyLabel="Mobile Money"
                     cardLabel={t('Carte bancaire', 'Bank card')}
                     bankLabel={t('Virement bancaire', 'Bank transfer')}
                   />
                 }
                 eyebrow={t('Étape 2', 'Step 2')}
-                title={t('Le prestataire traite', 'The provider processes')}
-                description={t('La transaction est sécurisée et vérifiée par le prestataire de paiement.', 'The transaction is secured and verified by the payment provider.')}
+                title={t('Le prestataire vérifiera le paiement', 'The provider will verify payment')}
+                description={t('Le prestataire transmettra la confirmation du règlement à EWUKAI.', 'The provider will send payment confirmation to EWUKAI.')}
                 tone="emerald"
               />
 
@@ -652,8 +652,8 @@ export default async function HomePage({
               <PaymentNode
                 icon={<Building2 className="h-6 w-6" />}
                 eyebrow={t('Étape 3', 'Step 3')}
-                title={t('Votre organisation reçoit', 'Your organization receives')}
-                description={t('Les fonds suivent la configuration de paiement propre à votre organisation.', 'Funds follow the payment configuration set by your organization.')}
+                title={t('Le suivi sera automatique', 'Records will update automatically')}
+                description={t('Votre organisation pourra consulter le règlement dans son tableau de bord.', 'Your organization will see the payment on its dashboard.')}
                 tone="amber"
               />
             </div>
@@ -661,15 +661,15 @@ export default async function HomePage({
             <div className="mt-8 grid gap-4 rounded-3xl bg-[linear-gradient(120deg,#06101D,#071E2B_55%,#064E4B)] p-6 text-white lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:p-8">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-300">
-                  {t('En parallèle', 'At the same time')}
+                  {t('Après le paiement', 'After payment')}
                 </p>
                 <h3 className="mt-3 text-2xl font-black tracking-tight">
-                  {t('La plateforme automatise la gestion.', 'The platform automates the management workflow.')}
+                  {t('Un reçu pour chaque cotisation réglée', 'A receipt for each contribution paid')}
                 </h3>
                 <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
                   {t(
-                    'Après confirmation du prestataire, EWUKAI met à jour la situation du membre et la traçabilité de l’organisation.',
-                    'After provider confirmation, EWUKAI updates the member status and the organization’s transaction trail.'
+                    'Dès que le prestataire aura confirmé le paiement, EWUKAI mettra à jour le dossier du membre et générera son reçu.',
+                    'Once the provider confirms payment, EWUKAI will update the member’s record and generate a receipt.'
                   )}
                 </p>
               </div>
@@ -689,12 +689,12 @@ export default async function HomePage({
                 </span>
                 <div>
                   <p className="font-black text-emerald-950">
-                    {t('Aucun fonds de cotisation n’est conservé par EWUKAI.', 'EWUKAI does not hold contribution funds.')}
+                    {t('Règlements manuels', 'Manual payments')}
                   </p>
                   <p className="mt-1 text-sm leading-6 text-emerald-800">
                     {t(
-                    'Nous connectons le paiement à la gestion ; votre organisation garde le contrôle de ses fonds.',
-                    'We connect payments to management while your organization remains in control of its funds.'
+                    'Pour régler votre cotisation, contactez le trésorier de votre organisation.',
+                    'Contact your organization’s treasurer to pay your contribution.'
                   )}
                   </p>
                 </div>
@@ -702,16 +702,28 @@ export default async function HomePage({
 
               <div className="w-full sm:w-auto">
                 <p className="mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-emerald-800">
-                  {t('Canaux selon votre prestataire', 'Channels available through your provider')}
+                  {t('Prochainement', 'Coming soon')}
                 </p>
-                <div className="grid grid-cols-2 gap-2 text-xs font-black text-slate-700 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 text-xs font-black text-slate-700 sm:grid-cols-2">
                   <PaymentMethodBadge
                     icon={<Smartphone className="h-4 w-4" />}
-                    label="Mobile Money"
+                    label="Orange Money"
+                  />
+                  <PaymentMethodBadge
+                    icon={<Smartphone className="h-4 w-4" />}
+                    label="MTN Mobile Money"
+                  />
+                  <PaymentMethodBadge
+                    icon={<Smartphone className="h-4 w-4" />}
+                    label="Moov Money"
+                  />
+                  <PaymentMethodBadge
+                    icon={<Smartphone className="h-4 w-4" />}
+                    label="Wave"
                   />
                   <PaymentMethodBadge
                     icon={<CreditCard className="h-4 w-4" />}
-                    label={t('Carte bancaire', 'Bank card')}
+                    label="Visa / Mastercard"
                   />
                   <PaymentMethodBadge
                     icon={<Landmark className="h-4 w-4" />}
@@ -720,8 +732,8 @@ export default async function HomePage({
                 </div>
                 <p className="mt-2 max-w-sm text-[10px] font-semibold leading-4 text-emerald-700">
                   {t(
-                  'La disponibilité dépend du pays, du prestataire et des moyens activés par votre organisation.',
-                  'Availability depends on the country, provider and payment methods enabled by your organization.'
+                  'Les moyens proposés à l’ouverture dépendront du pays et du prestataire.',
+                  'Payment options at launch will depend on the country and provider.'
                 )}
                 </p>
               </div>
@@ -784,7 +796,7 @@ export default async function HomePage({
               number="05"
               icon={<Smartphone className="h-6 w-6" />}
               title={t("Espace personnel membre", "Member portal")}
-              description={t("Chaque membre consulte sa situation, ses paiements, ses reçus et les moyens de règlement.", "Each member can view their status, payments, receipts and available payment methods.")}
+              description={t('Chaque membre peut consulter ses cotisations, les montants réglés et ses reçus.', 'Members can view their contributions, amounts paid and receipts.')}
             />
 
             <FeatureCard
@@ -1141,8 +1153,8 @@ export default async function HomePage({
 
               <p className="mt-4 max-w-lg text-sm leading-6 text-slate-500">
                 {t(
-                  'Un espace pour chaque organisation. Une plateforme pour mieux gérer les membres, les cotisations, les paiements, la trésorerie et les rapports.',
-                  'A space for every organization. One platform to manage members, contributions, payments, treasury and reports.'
+                  'Un espace par organisation pour gérer les membres, les cotisations, la trésorerie et les rapports.',
+                  'A dedicated space for each organization to manage members, contributions, cash flow and reports.'
                 )}
               </p>
             </div>
@@ -1887,10 +1899,6 @@ function PaymentProviderCloud({
             {secureLabel}
           </span>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2 py-1 text-[9px] font-black text-slate-500 shadow-sm">
-            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-            PSP
-          </span>
         </div>
       </div>
     </div>
