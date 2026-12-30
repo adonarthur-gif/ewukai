@@ -28,3 +28,13 @@ export async function collectionAccounts(activeOnly:boolean):Promise<CollectionA
     return error?null:data
   }catch{return null}
 }
+
+export function isWaveB2B(provider:string,value:string){
+  return provider==='wave' && /^CI[0-9]{8}$/i.test(value.replace(/\s/g,''))
+}
+
+export function collectionDestination(provider:string,value:string){
+  if(provider==='bank_transfer')return value
+  if(isWaveB2B(provider,value))return value.replace(/\s/g,'').toUpperCase()
+  return /^\+?[0-9]{4,20}$/.test(value.replace(/[ -]/g,''))?value:null
+}

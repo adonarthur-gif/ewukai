@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import {methods,type CollectionAccount} from '@/lib/collection-accounts'
+import {methods,isWaveB2B,type CollectionAccount} from '@/lib/collection-accounts'
 
 export default function CollectionOptions({accounts}:{accounts:CollectionAccount[]}){
   return <section className="grid min-w-0 gap-3 rounded-2xl bg-emerald-50 p-4 text-sm text-slate-900">
@@ -8,6 +8,7 @@ export default function CollectionOptions({accounts}:{accounts:CollectionAccount
     {accounts.map(a=><details key={a.provider} open={a.preferred||accounts.length===1}
       className="min-w-0 rounded-xl border border-emerald-100 bg-white p-4">
       <summary className="cursor-pointer font-bold">{methods.find(m=>m.code===a.provider)?.name}{a.preferred?' · Principal':''}</summary>
+      {isWaveB2B(a.provider,a.destination)&&<p className="mt-3 rounded-lg bg-sky-50 p-3 text-sky-900"><strong>Compte Wave Business · B2B</strong><br/>Ce numéro sert aux virements entre entreprises. Si vous payez avec un compte personnel, demandez à EWUKAI un moyen de paiement marchand adapté.</p>}
       <p className="mt-3 break-words">{a.beneficiary}</p>
       <p className="select-all break-all text-lg font-bold">{a.destination}</p>
       {a.qr_url&&<Image src={a.qr_url} alt="QR code marchand" unoptimized width={176} height={176} referrerPolicy="no-referrer" className="my-3 max-w-full object-contain"/>}
