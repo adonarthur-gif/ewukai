@@ -35,6 +35,10 @@ const navigationItems = [
     href: '/admin/billing',
   },
   {
+    label: 'Publicités & Partenariats',
+    href: '/admin/partenariats',
+  },
+  {
     label: 'Activité',
     href: '/admin/activity',
   },

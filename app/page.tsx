@@ -1,3 +1,5 @@
+import PartnerCard from '@/components/partner-card'
+import { livePartners } from '@/lib/partners'
 import type { ReactNode } from 'react'
 
 import Image from 'next/image'
@@ -39,6 +41,7 @@ export default async function HomePage({
   searchParams,
 }: HomePageProps) {
   const params = await searchParams
+  const partners = await livePartners()
   const locale = params.lang === 'en' ? 'en' : 'fr'
   const isEn = locale === 'en'
   const t = (fr: string, en: string) => (isEn ? en : fr)
@@ -400,23 +403,32 @@ export default async function HomePage({
           </div>
 
           <div className="mt-7 grid gap-4 md:grid-cols-3">
+            {partners.filter(ad => ad.slot === 1).map(ad => <PartnerCard key={ad.id} ad={ad} en={isEn} />)}
+            {!partners.some(ad => ad.slot === 1) && (
             <PartnerSlot
               icon={<Landmark className="h-5 w-5" />}
               title={t('Banque / Institution financière', 'Bank / Financial institution')}
               subtitle={t('Emplacement partenaire', 'Partner placement')}
             />
+            )}
 
+            {partners.filter(ad => ad.slot === 2).map(ad => <PartnerCard key={ad.id} ad={ad} en={isEn} />)}
+            {!partners.some(ad => ad.slot === 2) && (
             <PartnerSlot
               icon={<Smartphone className="h-5 w-5" />}
               title="Mobile Money"
               subtitle={t('Emplacement partenaire', 'Partner placement')}
             />
+            )}
 
+            {partners.filter(ad => ad.slot === 3).map(ad => <PartnerCard key={ad.id} ad={ad} en={isEn} />)}
+            {!partners.some(ad => ad.slot === 3) && (
             <PartnerSlot
               icon={<ShieldCheck className="h-5 w-5" />}
               title={t('Assurance / Autre partenaire', 'Insurance / Other partner')}
               subtitle={t('Emplacement partenaire', 'Partner placement')}
             />
+            )}
           </div>
         </div>
       </section>
