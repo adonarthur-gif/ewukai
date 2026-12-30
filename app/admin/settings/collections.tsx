@@ -51,7 +51,7 @@ export default async function Collections({notice}:{notice?:string}){
             </label>
             {m.code==='wave'&&<p className="rounded-xl bg-sky-50 p-3 text-xs leading-5 text-sky-900 sm:col-span-2">
               <strong>Wave Business · Côte d’Ivoire</strong><br/>
-              Collez le lien du QR Wave dans « Lien marchand ». Indiquez aussi le compte B2B. Le QR est généré à partir du lien. Vérifiez le nom dans Wave avant publication. Un lien Wave actif sera aussi visible sur les factures ouvertes des abonnements Standard et Pro.
+              Collez le lien du QR Wave dans « Lien marchand ». Indiquez aussi le compte B2B. Le QR est généré à partir du lien. Vérifiez le nom dans Wave avant publication. Les offres Business approuvées acceptent ce lien. Les abonnements nécessitent une confirmation du prestataire.
             </p>}
             {!(m.code==='wave' && row?.payment_url)&&<label>Image du QR code (facultatif)<input type="url" name="qr" maxLength={1000} placeholder="https://…" defaultValue={row?.qr_url} className="input-style mt-2"/></label>}
             <label>Lien marchand (facultatif)<input type="url" name="link" maxLength={1000} placeholder="https://…" defaultValue={row?.payment_url} className="input-style mt-2"/></label>

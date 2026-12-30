@@ -402,7 +402,8 @@ export default async function SubscriptionPage({
       'treasurer',
     ].includes(role)
 
-  const candidate = canManage && pendingSubscription &&
+  // Enable only after Wave merchant transactions can be reconciled to invoices.
+  const candidate = process.env.WAVE_SUBSCRIPTION_RECONCILIATION_READY === 'true' && canManage && pendingSubscription &&
     (pendingPlanCode === 'standard' || pendingPlanCode === 'pro') && payableInvoice(pendingInvoice)
     ? (await collectionAccounts(true))?.find(a => a.provider === 'wave' && a.active)
     : null
