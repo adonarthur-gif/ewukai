@@ -1192,7 +1192,7 @@ export default async function PublicMutualPage({
 
               >
 
-                Faire ma demande d'adhésion
+                Faire ma demande d’adhésion
 
               </Link>
 
