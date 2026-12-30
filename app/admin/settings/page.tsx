@@ -1,4 +1,5 @@
-﻿import {
+import Collections from './collections'
+import {
   requirePlatformSuperAdmin,
 } from '@/lib/auth/platform-admin'
 
@@ -18,6 +19,7 @@ import {
 
 type PageProps = {
   searchParams: Promise<{
+    collection?: string
     saved?: string
     error?: string
 
@@ -198,6 +200,11 @@ export default async function AdminSettingsPage({
             services de paiement globaux
             utilisés par EWUKAI.
           </p>
+          <nav aria-label="Rubriques des paramètres" className="mt-5 flex flex-wrap gap-2 text-sm font-bold">
+            <a href="#encaissements" className="rounded-xl bg-emerald-700 px-4 py-3 text-white">Comptes d’encaissement</a>
+            <a href="#identite" className="rounded-xl bg-slate-100 px-4 py-3">Identité et région</a>
+            <a href="#cinetpay" className="rounded-xl bg-slate-100 px-4 py-3">CinetPay</a>
+          </nav>
 
         </div>
 
@@ -267,7 +274,7 @@ export default async function AdminSettingsPage({
         {/* PARAMETRES GENERAUX */}
         {/* =================================================== */}
 
-        <form
+        <form id="identite" style={{scrollMarginTop:192}}
           action={
             updatePlatformSettings
           }
@@ -411,11 +418,13 @@ export default async function AdminSettingsPage({
 
         </form>
 
+        <Collections notice={query.collection}/>
+
         {/* =================================================== */}
         {/* CINETPAY GLOBAL EWUKAI */}
         {/* =================================================== */}
 
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <section id="cinetpay" className="scroll-mt-48 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
 
           <div className="border-b border-slate-100 px-6 py-5 sm:flex sm:items-start sm:justify-between sm:gap-4">
 

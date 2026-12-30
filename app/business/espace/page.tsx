@@ -1,3 +1,5 @@
+import CollectionOptions from '@/components/collection-options'
+import {collectionAccounts} from '@/lib/collection-accounts'
 import Link from 'next/link'
 import {account,rates,day} from '@/lib/business'
 import {createAdminClient} from '@/lib/supabase/admin'
@@ -31,6 +33,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{tier?:s
  const {data,error}=await createAdminClient().from('business_orders').select('*').eq('owner_id',user.id).order('created_at',{ascending:false})
  if(error)throw error
  const rows:Order[]=data??[]
+ const accounts=rows.some(o=>o.status==='approved')?await collectionAccounts(true):[]
  const offers=await rates(),today=day(),last=rows[0]
  const available=!rows.some(o=>['pending','approved'].includes(o.status))
  const tier=offers.find(r=>r.tier===Number(query.tier))?.tier??last?.tier??1
@@ -44,7 +47,10 @@ export default async function Page({searchParams}:{searchParams:Promise<{tier?:s
  {o.starts&&o.ends&&<p>Du {dateFR(o.starts)} au {dateFR(o.ends)} · Accueil : {o.impressions} affichages et {o.clicks} clics</p>}
  {o.status==='live'&&o.starts&&o.starts<=today&&o.ends&&o.ends>=today&&<Link className="link" href={'/business/annuaire/'+o.id}>Voir ma vitrine ↗</Link>}
  {!i&&o.ends&&Date.parse(o.ends)-Date.parse(today)<=604800000&&<p className="notice">Votre période se termine le {dateFR(o.ends)}. Pensez à renouveler votre vitrine.</p>}
- {o.status==='approved'&&<p className="notice">{info||'Le règlement en ligne est indisponible. Contactez EWUKAI pour obtenir les modalités de règlement.'} <Link className="link" href="/contact">Contacter EWUKAI</Link></p>}
+ {o.status==='approved'&&<>
+ {accounts?.length?<CollectionOptions accounts={accounts}/>:null}
+ <p className="notice">{info||(!accounts?.length?'Contactez EWUKAI pour obtenir les modalités de règlement.':'Besoin d’aide pour le règlement ?')} <Link className="link" href="/contact">Contacter EWUKAI</Link></p>
+ </>}
  {o.status!=='rejected'&&<details><summary>{o.paid_at?'Reçu de règlement':'Facture pro forma'}</summary>
  <section className="invoice stack mt-4"><strong>EWUKAI Business · {o.paid_at?'Reçu':'Pro forma'} · {o.id}</strong>
  <p>{dateFR(o.paid_at??o.created_at)} · {o.profile.name} · {o.email}</p>

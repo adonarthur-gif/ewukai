@@ -20,12 +20,13 @@ export default async function Page({searchParams}:{searchParams:Promise<{msg?:st
  {msg&&<p className="notice" role="status">{msg==='saved'?'Enregistrement confirmé.':msg==='overlap'?'Emplacement réservé sur cette période. Choisissez un autre emplacement.':'Action impossible. Vérifiez le statut de la commande.'}</p>}
  <div className="gridbox">{[['Demandes à examiner',rows.filter(o=>o.status==='pending').length],['Règlements attendus',rows.filter(o=>o.status==='approved').length],['Recettes Business',money(rows.reduce((n,o)=>o.paid_at?n+o.price:n,0))]].map(([label,value])=>
  <div className="card" key={label}><p className="muted">{label}</p><h3>{value}</h3></div>)}</div>
+ <Link className="card link" href="/admin/settings#encaissements">Gérer les comptes d’encaissement · Wave, Orange Money et autres →</Link>
  <details className="card"><summary>Tarifs mensuels et consignes de règlement</summary>
  <p className="muted my-4">Une modification de prix concerne les nouvelles demandes. Les consignes sont visibles par les annonceurs après approbation. Ne saisissez aucun code secret.</p>
  <div className="grid gap-5 md:grid-cols-2">{offers.map(r=><form key={r.tier} className="card stack" action={review}>
  <input type="hidden" name="tier" value={r.tier}/>
  <label>{plans[r.tier-1].name} · FCFA<input type="number" required min={1} max={100000000} name="price" defaultValue={r.price}/></label>
- <label>Consignes de règlement<textarea name="instructions" maxLength={500} defaultValue={r.instructions}/></label>
+ <label>Consignes complémentaires (sans numéro de compte)<textarea name="instructions" maxLength={500} defaultValue={r.instructions}/></label>
  <button className="btn" name="action" value="rate">Enregistrer</button></form>)}</div></details>
  <h2>Demandes et campagnes ({rows.length})</h2>
  {!rows.length&&<p className="card">Aucune demande pour le moment.</p>}

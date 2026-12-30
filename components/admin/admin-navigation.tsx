@@ -57,7 +57,7 @@ export default function AdminNavigation() {
     usePathname()
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#020817] text-white shadow-xl">
+    <header className="xl:sticky xl:top-0 z-50 border-b border-white/10 bg-[#020817] text-white shadow-xl">
 
       {/* ==================================================== */}
       {/* PARTIE HAUTE */}
@@ -142,10 +142,10 @@ export default function AdminNavigation() {
 
       <nav
         aria-label="Administration EWUKAI"
-        className="mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6 lg:px-8"
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
       >
 
-        <div className="flex min-w-max items-center gap-1 py-2">
+        <div className="grid grid-cols-2 gap-1 py-2 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-between">
 
           {navigationItems.map(
             item => {
@@ -157,6 +157,7 @@ export default function AdminNavigation() {
 
               return (
                 <Link
+                  aria-current={active ? "page" : undefined}
                   key={
                     item.href
                   }
@@ -165,8 +166,8 @@ export default function AdminNavigation() {
                   }
                   className={
                     active
-                      ? 'relative rounded-lg bg-white/10 px-4 py-3 text-sm font-black text-white'
-                      : 'relative rounded-lg px-4 py-3 text-sm font-black text-slate-300 transition hover:bg-white/[0.06] hover:text-white'
+                      ? 'relative flex items-center justify-center rounded-lg text-center bg-white/10 px-2 py-2.5 text-xs xl:text-sm font-bold text-white'
+                      : 'relative flex items-center justify-center rounded-lg text-center px-2 py-2.5 text-xs xl:text-sm font-bold text-slate-300 transition hover:bg-white/[0.06] hover:text-white'
                   }
                 >
                   {
@@ -174,7 +175,7 @@ export default function AdminNavigation() {
                   }
 
                   {active && (
-                    <span className="absolute inset-x-4 -bottom-2 h-0.5 rounded-full bg-emerald-400" />
+                    <span className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-emerald-400" />
                   )}
 
                 </Link>
