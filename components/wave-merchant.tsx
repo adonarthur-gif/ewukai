@@ -16,7 +16,7 @@ export default function WaveMerchant({link, beneficiary, amount, destination}: {
     {amount && <div className="mt-4">Montant à saisir dans Wave
       <strong className="mt-1 block select-all text-3xl font-black tracking-tight">{amount}</strong>
       {Number.isSafeInteger(value)&&value>0&&<CopyAmount value={value}/>}
-    </div>
+    </div>}
     <QRCodeSVG value={link} size={222} marginSize={4} level="M"
       title="Scanner avec Wave pour régler EWUKAI" className="mx-auto my-3 h-auto max-w-full rounded-xl"/>
     <a href={link} target="_blank" rel="noopener noreferrer"
