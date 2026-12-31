@@ -1,3 +1,4 @@
+import WaveAlerts from '@/components/admin/wave-alerts'
 import type {
   ReactNode,
 } from 'react'
@@ -27,6 +28,7 @@ export default async function AdminLayout({
     <div className="min-h-screen bg-slate-50">
 
       <AdminNavigation />
+      <WaveAlerts />
 
       {children}
 

@@ -12,7 +12,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{msg?:st
  const {msg}=await searchParams
  const {data,error}=await createAdminClient().from('business_orders').select('*').order('created_at',{ascending:false})
  if(error)throw error
- const rows:Order[]=data??[]
+ const rows:(Order & {wave_reported_at?:string|null})[]=data??[]
  const offers=await rates(),today=day()
  return <div className="eb"><main className="wrap stack pt-6">
  <Link className="link" href="/admin/partenariats">← Publicités &amp; Partenariats</Link>
@@ -30,7 +30,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{msg?:st
  <button className="btn" name="action" value="rate">Enregistrer</button></form>)}</div></details>
  <h2>Demandes et campagnes ({rows.length})</h2>
  {!rows.length&&<p className="card">Aucune demande pour le moment.</p>}
- {rows.map(o=><article key={o.id} className="card stack">
+ {rows.map(o=><article key={o.id} id={'order-'+o.id} className="card stack scroll-mt-48">
+ {o.status==='approved'&&o.wave_reported_at&&<p className="notice">Paiement Wave signalé le {new Date(o.wave_reported_at).toLocaleString('fr-FR',{timeZone:'Africa/Abidjan'})}. Vérifiez le versement avant de publier.</p>}
  <div className="row justify-between"><h3>{o.profile.name}</h3><span className="tag">{state(o,today)}</span></div>
  <p>{plans[o.tier-1].name} · {money(o.price)} · {o.email} · {dateFR(o.created_at)}</p>
  <p className="muted">{o.id} {o.starts&&o.ends&&' · '+dateFR(o.starts)+' – '+dateFR(o.ends)+' · '+o.impressions+' affichages · '+o.clicks+' clics'}</p>
@@ -39,7 +40,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{msg?:st
  {o.status==='approved'&&<form action={review} className="stack rounded-xl bg-emerald-50 p-4">
  <input type="hidden" name="id" value={o.id}/>
  {o.tier===4&&<label>Emplacement exclusif<select name="slot" required><option value="">Choisir</option>{[1,2,3].map(n=><option key={n} value={n}>Emplacement {n}</option>)}</select></label>}
- <label>Moyen vérifié<select required name="method"><option value="">Choisir le moyen reçu</option><option value="wave">Wave Business</option><option value="other">Autre moyen hors Wave</option></select></label>
+ <label>Moyen vérifié<select required name="method" defaultValue={o.wave_reported_at?'wave':''}><option value="">Choisir le moyen reçu</option><option value="wave">Wave Business</option><option value="other">Autre moyen hors Wave</option></select></label>
  <label>Montant reçu en FCFA<input name="amount" type="number" min={o.price} max={o.price} required/></label>
  <label>Référence du relevé marchand (obligatoire pour Wave)<input name="reference" minLength={5} maxLength={100}/></label>
  <label><input type="checkbox" required name="verified"/> J’ai vérifié la réception de {money(o.price)} sur le compte EWUKAI pour cette commande.</label>

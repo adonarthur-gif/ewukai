@@ -1,3 +1,4 @@
+import {ReportBox} from '@/components/wave-controls'
 import CollectionOptions from '@/components/collection-options'
 import {collectionAccounts} from '@/lib/collection-accounts'
 import Link from 'next/link'
@@ -32,7 +33,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{tier?:s
  </form></details>)}</div>
  const {data,error}=await createAdminClient().from('business_orders').select('*').eq('owner_id',user.id).order('created_at',{ascending:false})
  if(error)throw error
- const rows:Order[]=data??[]
+ const rows:(Order & {wave_reported_at?:string|null})[]=data??[]
  const accounts=rows.some(o=>o.status==='approved')?await collectionAccounts(true):[]
  const offers=await rates(),today=day(),last=rows[0]
  const available=!rows.some(o=>['pending','approved'].includes(o.status))
@@ -42,14 +43,16 @@ export default async function Page({searchParams}:{searchParams:Promise<{tier?:s
  {available&&(!last||query.new||query.tier)?<Editor initial={tier} offers={offers.map(r=>({...r,instructions:''}))} previous={last?.profile}/>:available&&<Link className="btn mb-4" href="/business/espace?new=1">{last?.status==='rejected'?'Corriger ma demande':'Renouveler ma vitrine'}</Link>}
  <div className="stack mt-5">{rows.map((o,i)=>{
  const info=offers.find(r=>r.tier===o.tier)?.instructions
- return <article className="card stack" key={o.id}><div className="row justify-between"><h3>{o.profile.name}</h3><span className="tag">{state(o,today)}</span></div>
+ return <article className="card stack" key={o.id}><div className="row justify-between"><h3>{o.profile.name}</h3><span className="tag">{o.status==='approved'&&o.wave_reported_at?'Vérification en attente':state(o,today)}</span></div>
  {o.note&&<p className="notice">{o.note}</p>}
  {o.starts&&o.ends&&<p>Du {dateFR(o.starts)} au {dateFR(o.ends)} · Accueil : {o.impressions} affichages et {o.clicks} clics</p>}
  {o.status==='live'&&o.starts&&o.starts<=today&&o.ends&&o.ends>=today&&<Link className="link" href={'/business/annuaire/'+o.id}>Voir ma vitrine ↗</Link>}
  {!i&&o.ends&&Date.parse(o.ends)-Date.parse(today)<=604800000&&<p className="notice">Votre période se termine le {dateFR(o.ends)}. Pensez à renouveler votre vitrine.</p>}
  {o.status==='approved'&&!o.paid_at&&Number.isSafeInteger(o.price)&&o.price>0&&<>
+ <ReportBox kind="business" id={o.id} reported={!!o.wave_reported_at} enabled={!!accounts?.some(a=>a.provider==="wave"&&a.payment_url)}>
  {accounts?.length?<><p>Facture {o.id} · {money(o.price)}</p><CollectionOptions accounts={accounts} amount={money(o.price)}/></>:null}
- <p className="notice">{info||(!accounts?.length?'Contactez EWUKAI pour obtenir les modalités de règlement.':'Besoin d’aide pour le règlement ?')} <Link className="link" href="/contact">Contacter EWUKAI</Link></p>
+ </ReportBox>
+ <p className="notice">{o.wave_reported_at?"Vérification en cours.":info||(!accounts?.length?'Contactez EWUKAI pour obtenir les modalités de règlement.':'Besoin d’aide pour le règlement ?')} <Link className="link" href="/contact">Contacter EWUKAI</Link></p>
  </>}
  {o.status!=='rejected'&&<details><summary>{o.paid_at?'Reçu de règlement':'Facture pro forma'}</summary>
  <section className="invoice stack mt-4"><strong>EWUKAI Business · {o.paid_at?'Reçu':'Pro forma'} · {o.id}</strong>

@@ -1,3 +1,4 @@
+import {ReportBox} from '@/components/wave-controls'
 import {eligibleWaveInvoice} from '@/lib/wave-review'
 import WaveMerchant from '@/components/wave-merchant'
 import { collectionAccounts } from '@/lib/collection-accounts'
@@ -60,6 +61,7 @@ type SubscriptionData = {
 }
 
 type InvoiceData = {
+  wave_reported_at?: string | null
   id?: string | null
   invoice_number?: string | null
   status?: string | null
@@ -945,7 +947,7 @@ export default async function SubscriptionPage({
                   />
                   <SummaryRow
                     label="Statut"
-                    value="En attente de paiement"
+                    value={pendingInvoice.wave_reported_at?"Vérification en attente":"En attente de paiement"}
                     strong
                     last
                   />
@@ -964,9 +966,11 @@ export default async function SubscriptionPage({
                     Paiement en ligne
                   </p>
 
-                  {wave ? (
+                  {wave && pendingInvoice.id ? (
+                    <ReportBox key={pendingInvoice.id} kind="subscription" id={pendingInvoice.id} reported={!!pendingInvoice.wave_reported_at}>
                     <WaveMerchant link={wave.payment_url} destination={wave.destination} beneficiary={wave.beneficiary}
                       amount={formatMoney(pendingInvoice.total_xof)} />
+                    </ReportBox>
                   ) : (
                     <p className="mt-3 text-sm text-slate-600">
                       {canManage ? 'Paiement en ligne indisponible pour cette facture.' : 'Contactez le responsable de votre organisation.'}

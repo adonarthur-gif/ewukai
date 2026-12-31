@@ -1,3 +1,4 @@
+import {createAdminClient} from '@/lib/supabase/admin'
 import {confirmWave} from '../wave-action'
 import {eligibleWaveInvoice} from '@/lib/wave-review'
 import Link from 'next/link'
@@ -326,6 +327,7 @@ export default async function AdminInvoiceDetailPage({
 
 
   const reviewable=invoice.stored_status==='open' && total>0 && paid===0 && await eligibleWaveInvoice(id,invoice.organization_id,total)
+  const report=reviewable?(await createAdminClient().from('subscription_invoices').select('wave_reported_at').eq('id',id).maybeSingle()).data?.wave_reported_at:null
   const isCollectible =
     remaining > 0 &&
     invoice.stored_status !==
@@ -1013,6 +1015,7 @@ export default async function AdminInvoiceDetailPage({
               {wave&&<p role="status" className="rounded-xl bg-slate-100 p-4 text-sm font-semibold">
                 {wave==='ok'&&invoice.stored_status==='paid'?'Facture réglée.':wave==='duplicate'?'Référence déjà utilisée.':'Confirmation refusée. Vérifiez le montant, la référence et le statut de la facture.'}
               </p>}
+              {report&&<p className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Paiement déclaré le {new Date(report).toLocaleString('fr-FR',{timeZone:'Africa/Abidjan'})} · En attente de vérification</p>}
               {reviewable&&<form action={confirmWave} className="grid gap-4 rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sm">
                 <h3 className="font-black text-sky-950">Vérifier un versement Wave direct</h3>
                 <p>Contrôlez la transaction dans Wave Business et son lien avec cette organisation. En cas de doute, ne validez pas.</p>
