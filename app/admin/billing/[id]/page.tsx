@@ -1,5 +1,5 @@
 import {createAdminClient} from '@/lib/supabase/admin'
-import {confirmWave} from '../wave-action'
+import {confirmWave,correctWave} from '../wave-action'
 import {eligibleWaveInvoice} from '@/lib/wave-review'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -29,7 +29,7 @@ type NumberValue =
 
 
 type PageProps = {
-  searchParams: Promise<{wave?:string}>
+  searchParams: Promise<{wave?:string,correction?:string}>
   params: Promise<{
     id: string
   }>
@@ -187,7 +187,7 @@ type InvoiceDetail = {
 export default async function AdminInvoiceDetailPage({
   params,searchParams,
 }: PageProps) {
-  const {wave}=await searchParams
+  const {wave,correction}=await searchParams
   const {
     id,
   } =
@@ -328,6 +328,12 @@ export default async function AdminInvoiceDetailPage({
 
   const reviewable=invoice.stored_status==='open' && total>0 && paid===0 && await eligibleWaveInvoice(id,invoice.organization_id,total)
   const report=reviewable?(await createAdminClient().from('subscription_invoices').select('wave_reported_at').eq('id',id).maybeSingle()).data?.wave_reported_at:null
+  const canCorrect=invoice.stored_status==='paid' && payment?.provider==='wave' &&
+    payment.status==='confirmed' && !!payment.provider_transaction_ref
+  const history=canCorrect?await createAdminClient().from('platform_audit_events')
+    .select('id,created_at,metadata,actor_type,actor_user_id')
+    .eq('invoice_id',id).eq('event_type','billing.wave_reference_corrected')
+    .order('created_at',{ascending:false}):null
   const isCollectible =
     remaining > 0 &&
     invoice.stored_status !==
@@ -1131,6 +1137,41 @@ export default async function AdminInvoiceDetailPage({
 
             </div>
 
+
+            {canCorrect&&<div id="wave-reference" className="scroll-mt-44 space-y-4 border-t border-slate-100 p-5 text-sm sm:p-6">
+              {correction&&<p role="status" className={'rounded-xl p-3 font-semibold '+(correction==='saved'?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-950')}>
+                {correction==='saved'?'Référence mise à jour. Le montant et la période restent inchangés.':
+                  correction==='duplicate'?'Cette référence est déjà utilisée.':
+                  correction==='invalid'?'Indiquez une référence différente et un motif précis.':
+                  'Correction refusée. Actualisez la facture et vérifiez la référence du relevé Wave.'}
+              </p>}
+              <details open={!!correction&&correction!=='saved'}>
+                <summary className="cursor-pointer font-bold text-sky-900">Corriger la référence de transaction Wave</summary>
+                <form action={correctWave} className="mt-4 grid gap-4 rounded-2xl bg-slate-50 p-4">
+                  <input type="hidden" name="invoice" value={id}/>
+                  <input type="hidden" name="before" value={payment.provider_transaction_ref??''}/>
+                  <p className="break-all">Référence actuelle <strong>{payment.provider_transaction_ref}</strong></p>
+                  <label>Nouvelle référence du relevé Wave
+                    <input name="after" required minLength={5} maxLength={100} autoComplete="off" spellCheck={false} className="input-style mt-1 uppercase"/>
+                  </label>
+                  <label>Motif de la correction
+                    <textarea name="reason" required minLength={5} maxLength={350} rows={2} className="input-style mt-1"/>
+                  </label>
+                  <label><input type="checkbox" required name="checked"/> J’ai vérifié la nouvelle référence sur le relevé Wave Business.</label>
+                  <p className="text-xs text-slate-600">Cette correction est journalisée. Elle ne déclenche aucun encaissement et ne prolonge pas l’abonnement.</p>
+                  <button className="rounded-xl bg-sky-800 px-4 py-3 font-bold text-white sm:justify-self-start">Enregistrer la correction</button>
+                </form>
+              </details>
+              {history?.error&&<p>Historique des corrections momentanément indisponible.</p>}
+              {history?.data?.length?<details>
+                <summary className="cursor-pointer font-bold">Historique des corrections ({history.data.length})</summary>
+                {history.data.map(entry=><div key={entry.id} className="mt-3 break-words rounded-xl border border-slate-200 p-3">
+                  <p className="text-xs text-slate-600">{formatDateTime(entry.created_at)} · {entry.actor_type==='system'?'Intervention technique':'Super Admin · '+entry.actor_user_id}</p>
+                  <p className="my-2 break-all font-semibold">{entry.metadata.previous_reference} → {entry.metadata.new_reference}</p>
+                  <p>{entry.metadata.reason}</p>
+                </div>)}
+              </details>:null}
+            </div>}
 
             {payment.notes && (
 
