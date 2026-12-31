@@ -901,9 +901,9 @@ export default async function SubscriptionPage({
         </section>
 
         {pendingSubscription && pendingPlanCode && pendingInvoice && (
-          <section className="mt-7 overflow-hidden rounded-3xl border border-amber-200 bg-amber-50 shadow-sm">
-            <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
-              <div className="p-6 sm:p-7">
+          <section className="mt-7 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="grid items-start lg:grid-cols-[0.88fr_1.12fr]">
+              <div className="min-w-0 p-4 sm:p-6 lg:sticky lg:top-36">
                 <div className="flex gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-600 text-white">
                     <ReceiptText className="h-6 w-6" />
@@ -911,7 +911,7 @@ export default async function SubscriptionPage({
 
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-700">
-                      Demande en attente de règlement
+                      {pendingInvoice.wave_reported_at?'Paiement signalé':'Facture à régler'}
                     </p>
                     <h2 className="mt-1 text-xl font-black text-slate-950">
                       {PLAN_META[pendingPlanCode].name}
@@ -923,7 +923,7 @@ export default async function SubscriptionPage({
                   </div>
                 </div>
 
-                <div className="mt-6 overflow-hidden rounded-2xl border border-amber-200 bg-white">
+                <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
                   <SummaryRow
                     label="Organisation"
                     value={organizationName}
@@ -953,6 +953,10 @@ export default async function SubscriptionPage({
                   />
                 </div>
 
+                <div className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                  <p className="font-bold text-slate-900">Activation de votre formule</p>
+                  {pendingInvoice.wave_reported_at?'Votre déclaration a été transmise. Ne faites pas de second versement.':'Une fois votre versement vérifié par EWUKAI, la formule choisie sera activée. Vous pourrez consulter son statut ici.'}
+                </div>
                 {pendingInvoice.due_at && (
                   <p className="mt-3 text-xs font-semibold text-slate-600">
                     Échéance indicative : {formatDateTime(pendingInvoice.due_at)}
@@ -960,11 +964,9 @@ export default async function SubscriptionPage({
                 )}
               </div>
 
-              <div className="border-t border-amber-200 bg-white p-6 sm:p-7 lg:border-l lg:border-t-0">
-                <div className="flex h-full flex-col justify-center">
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
-                    Paiement en ligne
-                  </p>
+              <div className="min-w-0 border-t border-slate-200 bg-white p-4 sm:p-6 lg:border-l lg:border-t-0">
+                <div className="flex min-w-0 flex-col">
+
 
                   {wave && pendingInvoice.id ? (
                     <ReportBox key={pendingInvoice.id} kind="subscription" id={pendingInvoice.id} reported={!!pendingInvoice.wave_reported_at}>
